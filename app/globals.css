@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+::selection {
+  background: #8b6cf9;
+  color: #fff;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (pointer: fine) {
+  * {
+    cursor: none !important;
+  }
+}
+
+body {
+  background: #060911;
+  color: #e8ecf4;
+}
+
+@layer utilities {
+  .grad-text {
+    background: linear-gradient(100deg, #33d6e8, #8b6cf9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .grad-border {
+    background: #0c121d;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .grad-border:hover {
+    border-color: rgba(51, 214, 232, 0.35);
+    transform: translateY(-3px);
+  }
+
+  .bar-track {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .bar-fill {
+    background: linear-gradient(90deg, #33d6e8, #8b6cf9);
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    color: #8b96ad;
+  }
+
+  .nav-link {
+    position: relative;
+    color: #8b96ad;
+    transition: color 0.2s;
+  }
+
+  .nav-link:hover {
+    color: #e8ecf4;
+  }
+
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    height: 1px;
+    width: 0%;
+    background: linear-gradient(90deg, #33d6e8, #8b6cf9);
+    transition: width 0.25s;
+  }
+
+  .nav-link:hover::after {
+    width: 100%;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #101928;
+    border-radius: 3px;
+  }
+}
