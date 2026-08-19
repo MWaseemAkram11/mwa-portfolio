@@ -1,8 +1,7 @@
 import Reveal from "./Reveal";
 import SectionHeader from "./SectionHeader";
-import { CERTIFICATIONS, ACHIEVEMENTS } from "@/lib/data";
 
-export default function Certifications() {
+export default function Certifications({ certifications = [], achievements = [] }) {
   return (
     <section id="certifications" className="mx-auto max-w-6xl px-6 py-28">
       <SectionHeader
@@ -12,8 +11,8 @@ export default function Certifications() {
       />
 
       <div className="mb-6 grid gap-6 sm:grid-cols-3">
-        {CERTIFICATIONS.map((c, i) => (
-          <Reveal key={c.title} delay={i * 0.05}>
+        {certifications.map((c, i) => (
+          <Reveal key={c.id ?? c.title} delay={i * 0.05}>
             <div className="grad-border h-full rounded-xl p-6 text-center">
               <div className="mb-4 text-4xl">{c.emoji}</div>
               <h3 className="mb-1 font-display text-base font-semibold">{c.title}</h3>
@@ -24,8 +23,8 @@ export default function Certifications() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {ACHIEVEMENTS.map((a, i) => (
-          <Reveal key={a.text} delay={i * 0.05}>
+        {achievements.map((a, i) => (
+          <Reveal key={a.id ?? a.text} delay={i * 0.05}>
             <div className="grad-border flex h-full items-start gap-4 rounded-xl p-5">
               <span className="text-2xl leading-none">{a.emoji}</span>
               <p className="text-sm leading-relaxed text-dim">{a.text}</p>

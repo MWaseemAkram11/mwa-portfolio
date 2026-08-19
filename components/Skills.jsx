@@ -3,7 +3,6 @@
 import { motion } from "framer-motion";
 import Reveal from "./Reveal";
 import SectionHeader from "./SectionHeader";
-import { SKILLS } from "@/lib/data";
 
 function Bar({ v }) {
   return (
@@ -19,7 +18,7 @@ function Bar({ v }) {
   );
 }
 
-export default function Skills() {
+export default function Skills({ skillGroups = [] }) {
   return (
     <section id="skills" className="mx-auto max-w-6xl px-6 py-28">
       <SectionHeader
@@ -28,18 +27,18 @@ export default function Skills() {
         sub="Frontend, backend, Web3 and cloud — the stack behind every project below."
       />
       <div className="grid gap-6 md:grid-cols-2">
-        {SKILLS.map((g, gi) => (
-          <Reveal key={g.group} delay={gi * 0.05}>
+        {skillGroups.map((g, gi) => (
+          <Reveal key={g.id ?? g.name} delay={gi * 0.05}>
             <div className="grad-border h-full rounded-xl p-7">
-              <h3 className="mb-5 font-display text-lg font-semibold text-cyan">{g.group}</h3>
+              <h3 className="mb-5 font-display text-lg font-semibold text-cyan">{g.name}</h3>
               <div className="space-y-4">
                 {g.items.map((it) => (
-                  <div key={it.n}>
+                  <div key={it.id ?? it.name}>
                     <div className="mb-1.5 flex justify-between text-sm">
-                      <span>{it.n}</span>
-                      <span className="font-mono text-xs text-dim">{it.v}%</span>
+                      <span>{it.name}</span>
+                      <span className="font-mono text-xs text-dim">{it.proficiency}%</span>
                     </div>
-                    <Bar v={it.v} />
+                    <Bar v={it.proficiency} />
                   </div>
                 ))}
               </div>

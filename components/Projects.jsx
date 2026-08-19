@@ -1,18 +1,37 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import SectionHeader from "./SectionHeader";
 import ProjectModal from "./ProjectModal";
-import { PROJECTS } from "@/lib/data";
 import { ICONS } from "@/lib/icons";
 
 const PAGE_SIZE = 4;
-const TOTAL_PAGES = Math.ceil(PROJECTS.length / PAGE_SIZE);
 
 function Cover({ project }) {
   const Icon = ICONS[project.icon] || ICONS.Code2;
-  const [c1, c2] = project.grad;
+  const c1 = project.gradient_start || "#33d6e8";
+  const c2 = project.gradient_end || "#8b6cf9";
+
+  // Real project screenshots take priority over the icon+gradient cover —
+  // object-position "top" keeps the recognizable header/nav visible even
+  // for tall, full-page screenshots being cropped into a short card.
+  if (project.cover_image) {
+    return (
+      <div className="relative h-36 w-full overflow-hidden">
+        <Image
+          src={project.cover_image}
+          alt={`${project.name} screenshot`}
+          fill
+          sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
+          className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-elev via-elev/10 to-transparent" />
+      </div>
+    );
+  }
+
   return (
     <div
       className="relative flex h-36 items-center justify-center overflow-hidden"
@@ -32,31 +51,32 @@ function Cover({ project }) {
         className="relative text-ink/90 transition-transform duration-300 group-hover:scale-110"
       />
       <span className="absolute bottom-2 right-3 font-mono text-[10px] uppercase tracking-widest text-ink/30">
-        {project.id}
+        {project.slug}
       </span>
     </div>
   );
 }
 
-export default function Projects() {
+export default function Projects({ projects = [] }) {
   const [page, setPage] = useState(0);
   const [active, setActive] = useState(null);
+  const totalPages = Math.max(1, Math.ceil(projects.length / PAGE_SIZE));
 
-  const pageItems = PROJECTS.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+  const pageItems = projects.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
   return (
     <section id="projects" className="mx-auto max-w-6xl px-6 py-28">
       <SectionHeader
         eyebrow="PROJECTS"
         title="Selected work"
-        sub="12 builds across e-commerce, Web3, SaaS, and performance engineering — tap any card for the full story."
+        sub={`${projects.length} builds across e-commerce, Web3, SaaS, and performance engineering — tap any card for the full story.`}
       />
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <AnimatePresence mode="popLayout">
           {pageItems.map((p, i) => (
             <motion.button
-              key={p.id}
+              key={p.id ?? p.slug}
               layout
               onClick={() => setActive(p)}
               initial={{ opacity: 0, y: 18 }}
@@ -72,7 +92,9 @@ export default function Projects() {
                 <h3 className="mb-2 font-display text-base font-semibold transition-colors group-hover:text-cyan">
                   {p.name}
                 </h3>
-                <p className="mb-4 line-clamp-3 flex-1 text-sm leading-relaxed text-dim">{p.short}</p>
+                <p className="mb-4 line-clamp-3 flex-1 text-sm leading-relaxed text-dim">
+                  {p.short_description}
+                </p>
                 <span className="font-mono text-xs text-violet">View details →</span>
               </div>
             </motion.button>
@@ -88,7 +110,7 @@ export default function Projects() {
         >
           ‹ Prev
         </button>
-        {Array.from({ length: TOTAL_PAGES }).map((_, i) => (
+        {Array.from({ length: totalPages }).map((_, i) => (
           <button
             key={i}
             onClick={() => setPage(i)}
@@ -100,8 +122,8 @@ export default function Projects() {
           </button>
         ))}
         <button
-          onClick={() => setPage((p) => Math.min(TOTAL_PAGES - 1, p + 1))}
-          disabled={page === TOTAL_PAGES - 1}
+          onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+          disabled={page === totalPages - 1}
           className="rounded-md border border-line px-3 py-1.5 text-dim transition hover:border-cyan/40 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
         >
           Next ›

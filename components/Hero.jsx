@@ -5,7 +5,6 @@ import NetworkCanvas from "./NetworkCanvas";
 import TypedLine from "./TypedLine";
 import Reveal from "./Reveal";
 import ProfilePhoto from "./ProfilePhoto";
-import { CV_URL } from "@/lib/data";
 
 const BADGES = [
   { t: "React", top: "-6%", left: "70%" },
@@ -14,7 +13,9 @@ const BADGES = [
   { t: "Web3.js", top: "92%", left: "62%" },
 ];
 
-export default function Hero() {
+export default function Hero({ profile }) {
+  const [firstName] = (profile?.full_name || "there").split(" ");
+
   return (
     <section id="top" className="relative flex min-h-screen items-center overflow-hidden pb-16 pt-24">
       <div className="absolute inset-0 opacity-70">
@@ -25,14 +26,16 @@ export default function Hero() {
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-14 px-6 md:grid-cols-[1.15fr_0.85fr]">
         <Reveal>
           <p className="mb-5 font-mono text-[13px] tracking-widest text-amber">
-            SENIOR FULL STACK DEVELOPER · LAHORE, PK
+            {profile?.role_title?.toUpperCase()} · {profile?.location?.toUpperCase()}
           </p>
           <h1 className="mb-6 font-display text-[42px] font-semibold leading-[1.05] sm:text-6xl">
-            Building fast, <span className="grad-text">production-grade</span> web platforms
+            {profile?.tagline?.split(",")[0] || "Building fast,"}{" "}
+            <span className="grad-text">production-grade</span> web platforms
           </h1>
           <p className="mb-8 max-w-xl text-lg leading-relaxed text-dim">
-            Hi, I&apos;m Waseem — 5+ years shipping React, Next.js and Angular platforms for UK &amp; EU
-            e-commerce brands, with a Node.js backend and Web3 integration background.
+            Hi, I&apos;m {firstName} — {profile?.years_experience} years shipping React, Next.js and
+            Angular platforms for UK &amp; EU e-commerce brands, with a Node.js backend and Web3
+            integration background.
           </p>
           <div className="mb-9 flex flex-wrap gap-4">
             <a
@@ -41,12 +44,14 @@ export default function Hero() {
             >
               View Projects
             </a>
-            <a
-              href={CV_URL}
-              className="rounded-lg border border-line px-6 py-3 text-sm font-semibold transition hover:border-cyan/50"
-            >
-              ↓ Download CV
-            </a>
+            {profile?.cv_url && (
+              <a
+                href={profile.cv_url}
+                className="rounded-lg border border-line px-6 py-3 text-sm font-semibold transition hover:border-cyan/50"
+              >
+                ↓ Download CV
+              </a>
+            )}
           </div>
           <TypedLine />
         </Reveal>
@@ -57,9 +62,9 @@ export default function Hero() {
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
             >
-              <ProfilePhoto />
+              <ProfilePhoto photoUrl={profile?.photo} fullName={profile?.full_name} />
             </motion.div>
-            {BADGES.map((b, i) => (
+            {BADGES.map((b) => (
               <span
                 key={b.t}
                 className="tag absolute rounded-full px-3 py-1"

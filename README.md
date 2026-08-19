@@ -1,114 +1,102 @@
-# mwa-portfolio
+# Muhammad Waseem Akram — Portfolio (Frontend-Only Deployment)
 
-# Muhammad Waseem Akram — Portfolio
+A Next.js 16 + Tailwind + Framer Motion portfolio, configured to deploy standalone to Vercel
+with no backend required. Contact form emails are sent via a small serverless API route
+(`app/api/contact/route.js`) using your existing Nodemailer/SMTP setup.
 
-A Next.js 16 + Tailwind CSS + Framer Motion portfolio, built from your resume content in the
-same dark, technical aesthetic as your reference site.
+## What's in this version
 
-## Stack
+- **Real project screenshots** for BOX and Laptop Outlet (`public/projects/`), used across all
+  their related project cards (Core Web Vitals, SEO, bug-fix entries) since they're the same site.
+- **Real live links** wired in for BOX, Laptop Outlet, MutoPad, CryptoIndex, and SimpleFormations.
+  Projects without a public URL (Aurelle, the OPPO landing page, this portfolio, the YouTube
+  Shorts pipeline) intentionally show "Private / client project" in their modal instead of a
+  fake link — see "About the projects without screenshots or links" below.
+- **Your real hero photo** (`public/profile.jpg`), served through `next/image` for automatic
+  responsive sizing and modern-format (AVIF/WebP) conversion.
+- **A working contact form** — name, email, subject, message (file attachment removed per your
+  request) — that emails you directly via `app/api/contact/route.js`.
 
-- **Next.js 16** (App Router, Turbopack)
-- **Tailwind CSS** for styling (custom color tokens in `tailwind.config.js`)
-- **Framer Motion** for scroll-reveal and hover animations
-- **lucide-react** for icons
-- Fonts loaded via `next/font/google`: Space Grotesk (display), Inter (body), JetBrains Mono (labels/code)
+## About the projects without screenshots or links
 
-## Run it locally
+You didn't provide screenshots or live URLs for Aurelle, the OPPO landing page, this portfolio
+site itself, or the AI Football Shorts pipeline. Rather than faking a screenshot or a dead link
+(which tends to look worse to a recruiter than no link at all), those cards keep the existing
+icon + gradient cover design — which was already a deliberate, branded look, not a placeholder —
+and their modal shows "Private / client project — case study available on request" instead of a
+broken button. If you get real screenshots or links for these later, add them to `lib/fallback-data.js`
+the same way BOX and Laptop Outlet are set up.
+
+## Setting up the contact form
+
+**1. Local development:**
+
+`.env.local` already has your SMTP settings filled in (it's git-ignored — never commit it).
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000
+**2. On Vercel (required for the deployed form to work):**
 
-## Build for production
-
-```bash
-npm run build
-npm start
-```
-
-## Deploy to Vercel (recommended, free)
-
-1. Push this folder to a GitHub repo.
-2. Go to https://vercel.com/new and import the repo.
-3. Leave all defaults (Vercel auto-detects Next.js) and click **Deploy**.
-4. Done — you'll get a live `.vercel.app` URL, or attach your own domain in Project Settings → Domains.
-
-Alternatively, from the CLI:
-
-```bash
-npm install -g vercel
-vercel
-```
-
-## Editing content
-
-Everything text-based (stats, skills, experience, projects, services, contact info, CV link) lives
-in one place: **`lib/data.js`**. Update that file and every section updates automatically — no need
-to touch the component files unless you want to change layout or styling.
-
-## Adding your profile photo
-
-`components/ProfilePhoto.jsx` is already wired to look for a headshot at:
+`.env.local` is never uploaded to Vercel. Go to your Vercel project →
+**Settings → Environment Variables** and add these five, exactly as in `.env.local`:
 
 ```
-public/profile.jpg
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USER=mwaseemakram335@gmail.com
+EMAIL_PASS=your-16-character-app-password
+EMAIL_FROM=mwaseemakram335@gmail.com
 ```
 
-Just drop your photo in `public/` with that exact filename and it will appear automatically —
-square-ish photos (roughly 1:1) work best since the frame is a rounded square. Until you add the
-file, it gracefully falls back to an "MW" monogram, so the site never breaks.
+Redeploy after adding them (env var changes don't apply to already-built deployments).
 
-## Contact form (with optional file attachment)
+**⚠️ One important thing:** since the app password was shared in our chat, I'd treat it as
+potentially exposed — it's good practice to generate a fresh one and swap it in, rather than
+reuse this exact value long-term. Google Account → Security → 2-Step Verification → App Passwords
+→ revoke the old one, generate a new one, update it in `.env.local` and in Vercel.
 
-Clicking **Email Me** opens a modal form (name, email, message, optional image/PDF attachment).
-It submits via [Web3Forms](https://web3forms.com) — a free service that emails form submissions
-straight to your inbox without needing your own backend, and supports file attachments.
+### How the contact form stays secure
 
-To activate it:
+- `EMAIL_PASS` and the rest only ever exist as environment variables read inside
+  `app/api/contact/route.js`, which runs **server-side only** (a Vercel serverless function) —
+  nothing in that file is ever sent to the browser.
+- The browser only ever calls `POST /api/contact` with `{ name, email, subject, message }` —
+  it never sees SMTP credentials in any form.
+- Basic server-side validation (required fields, email format, length limits) happens before
+  anything is sent.
 
-1. Go to https://web3forms.com and get a free access key (just needs your email).
-2. Copy `.env.example` to `.env.local`.
-3. Paste your key into `.env.local`:
-   ```
-   NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY=your-key-here
-   ```
-4. In Vercel, add the same variable under Project Settings → Environment Variables before deploying.
+## Deploy to Vercel
 
-Until this is configured, the form still renders correctly but shows a friendly message pointing
-people to your email address directly instead of silently failing.
+1. Push this `frontend/` folder to a GitHub repo (root of the repo, or set Vercel's "Root
+   Directory" to `frontend/` if it's inside a bigger repo).
+2. Go to https://vercel.com/new and import it.
+3. Add the five `EMAIL_*` environment variables (above) before or right after the first deploy.
+4. Deploy. You'll get a `.vercel.app` URL — share that with recruiters, or attach a custom domain
+   under Project Settings → Domains.
 
-## Projects section
+`NEXT_PUBLIC_API_URL` is intentionally left unset — the site runs entirely off
+`lib/fallback-data.js`. If you deploy the Django backend later, set that one variable and the
+whole site switches to live, admin-panel-managed data with zero code changes (see
+`lib/getPortfolioData.js`).
 
-- 12 projects live in `lib/data.js`, shown 4 at a time with pagination controls.
-- Each card opens a modal (`components/ProjectModal.jsx`) with the full description, tech stack, and
-  a **Preview Live** button when a `liveUrl` is set. Projects without a public URL show a
-  "Private / client project" note instead.
-- To add a 13th project, just add another object to the `PROJECTS` array — pagination and the modal
-  pick it up automatically. Cover art is generated from an icon + gradient (see `lib/icons.js`), not
-  an image file, so there's nothing extra to upload.
+## Editing content (for now)
 
-## Certifications & Achievements
+Everything — profile info, skills, experience, projects, certifications, achievements, services
+— lives in `lib/fallback-data.js`. Edit that file, redeploy (Vercel redeploys automatically on
+git push), and the whole site updates.
 
-A dedicated section (`components/Certifications.jsx`) pulls from `CERTIFICATIONS` and `ACHIEVEMENTS`
-in `lib/data.js` — edit those arrays to add more.
+## Updating images later
 
-## Custom cursor
+- **Hero photo:** replace `public/profile.jpg` with a new square-ish image, same filename.
+- **Project screenshots:** add a new file to `public/projects/`, then set that project's
+  `cover_image` field in `lib/fallback-data.js` to `/projects/your-file.jpg`.
 
-`components/CustomCursor.jsx` renders an animated dot + trailing ring cursor on devices with a
-precise pointer (mouse/trackpad); it's automatically disabled on touch devices so mobile is unaffected.
+## Stack
 
-## CV / Resume download
-
-The download buttons point to a direct-download version of your Google Drive resume link
-(`lib/data.js` → `CV_URL`). If you replace the resume file on Drive, update the `id=` value in that
-URL to match the new file's ID.
-
-## Notes
-
-- Colors, type scale, and spacing all live in `tailwind.config.js` and `app/globals.css` — change the
-  hex values there to re-theme the whole site.
-- The animated hero background is a lightweight canvas particle network in
-  `components/NetworkCanvas.jsx` — no external animation library needed for that piece.
+- **Next.js 16** (App Router, Turbopack) + **Route Handlers** for the serverless contact API
+- **Tailwind CSS**, **Framer Motion**, **lucide-react**
+- **Nodemailer** for email delivery
+- Fonts via `next/font/google`: Space Grotesk, Inter, JetBrains Mono

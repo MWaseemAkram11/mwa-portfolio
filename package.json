@@ -13,7 +13,8 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "framer-motion": "^11.3.19",
-    "lucide-react": "^0.427.0"
+    "lucide-react": "^0.427.0",
+    "nodemailer": "^6.9.14"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.19",

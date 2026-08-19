@@ -2,13 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { X, Paperclip, Send } from "lucide-react";
+import { X, Send } from "lucide-react";
 
-const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
-
-export default function ContactModal({ onClose }) {
+export default function ContactModal({ onClose, contactEmail }) {
   const [status, setStatus] = useState("idle"); // idle | sending | success | error
-  const [fileName, setFileName] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -24,30 +22,35 @@ export default function ContactModal({ onClose }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-
-    if (!WEB3FORMS_KEY) {
-      setStatus("error");
-      return;
-    }
-
     setStatus("sending");
+    setErrorMsg("");
+
     const form = e.target;
-    const data = new FormData(form);
-    data.append("access_key", WEB3FORMS_KEY);
-    data.append("subject", `Portfolio contact from ${data.get("name")}`);
+    const payload = {
+      name: form.name.value,
+      email: form.email.value,
+      subject: form.subject.value,
+      message: form.message.value,
+    };
 
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
+      // Posts to a Next.js Route Handler (app/api/contact/route.js) that
+      // runs as a Vercel serverless function alongside this frontend —
+      // no separate backend needed, and the SMTP credentials never touch
+      // the browser (see that file for details).
+      const res = await fetch("/api/contact", {
         method: "POST",
-        body: data,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       });
-      const json = await res.json();
-      if (json.success) {
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok && data.success) {
         setStatus("success");
         form.reset();
-        setFileName("");
       } else {
         setStatus("error");
+        setErrorMsg(data.error || "");
       }
     } catch {
       setStatus("error");
@@ -87,7 +90,7 @@ export default function ContactModal({ onClose }) {
         {status === "success" ? (
           <div className="rounded-xl border border-cyan/30 bg-cyan/5 p-6 text-center">
             <p className="mb-1 text-2xl">✅</p>
-            <p className="font-semibold">Message sent — thanks!</p>
+            <p className="font-semibold">Your message has been sent successfully.</p>
             <p className="mt-1 text-sm text-dim">I usually reply within 24–48h.</p>
           </div>
         ) : (
@@ -113,6 +116,15 @@ export default function ContactModal({ onClose }) {
               />
             </div>
             <div>
+              <label className="mb-1.5 block font-mono text-xs text-dim">Subject</label>
+              <input
+                name="subject"
+                type="text"
+                placeholder="Job opportunity, freelance project, etc."
+                className="w-full rounded-lg border border-line bg-black/20 px-4 py-2.5 text-sm outline-none transition focus:border-cyan/50"
+              />
+            </div>
+            <div>
               <label className="mb-1.5 block font-mono text-xs text-dim">Message</label>
               <textarea
                 required
@@ -122,25 +134,11 @@ export default function ContactModal({ onClose }) {
                 className="w-full resize-none rounded-lg border border-line bg-black/20 px-4 py-2.5 text-sm outline-none transition focus:border-cyan/50"
               />
             </div>
-            <div>
-              <label className="mb-1.5 flex cursor-pointer items-center gap-2 font-mono text-xs text-dim">
-                <Paperclip size={13} /> Attachment (image or PDF, optional)
-              </label>
-              <input
-                name="attachment"
-                type="file"
-                accept="image/*,application/pdf"
-                onChange={(e) => setFileName(e.target.files?.[0]?.name || "")}
-                className="block w-full text-xs text-dim file:mr-3 file:rounded-md file:border file:border-line file:bg-black/20 file:px-3 file:py-1.5 file:text-xs file:text-ink"
-              />
-              {fileName && <p className="mt-1 truncate font-mono text-[11px] text-cyan">{fileName}</p>}
-            </div>
 
             {status === "error" && (
               <p className="rounded-lg border border-amber/30 bg-amber/5 px-3 py-2 text-xs text-amber">
-                {WEB3FORMS_KEY
-                  ? "Something went wrong sending your message — please try again, or email mwaseemakram335@gmail.com directly."
-                  : "This form isn't fully configured yet — please email mwaseemakram335@gmail.com directly for now."}
+                Something went wrong sending your message — please try again, or email{" "}
+                {contactEmail || "me"} directly.
               </p>
             )}
 
